@@ -1,16 +1,34 @@
+"use client";
+import { useState, useEffect } from "react";
+
+type Student = {
+    id: number,
+    name: string,
+}
+
 export default function Students() {
-  return (
-  <ul>
-    <li>1 Сергій</li>
-    <li>2 Маргарита</li>
-    <li>3 Максим</li>
-    <li>4 Михайло</li>
-    <li>5 Ольга</li>
-    <li>6 Олег</li>
-    <li>7 Інна</li>
-    <li>8 Андрій</li>
-    <li>9 Олексій </li>
-    <li>10 Юлія</li>
-  </ul>
-  );
+
+    let [students, updateStudents] = useState<Student[]>([]);
+
+    useEffect(() => {
+        const myHeaders = new Headers();
+        myHeaders.append("x-api-key", process.env.API_KEY!.toString());
+
+        const requestOptions: any = {
+            method: "GET",
+            headers: myHeaders,
+            redirect: "follow"
+        };
+
+        fetch(`${process.env.BACKEND_URL}/students`, requestOptions)
+            .then((response) => response.json())
+            .then((result) => updateStudents(result) )
+            .catch((error) => console.error(error));
+    }, []);
+
+    return (
+        <ul>
+            {students.map(student => <li key={student.id}>{student.id} {student.name}</li>)}
+        </ul>
+    );
 }
